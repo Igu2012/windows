@@ -1,0 +1,148 @@
+# EXAMPLE: Local compose stack for the optional WebRTC UDP relay service.
+#
+# Profiles:
+# - relay-only: just the WebRTC UDP relay service
+# - with-turn:  relay + a local coturn instance for NAT traversal
+# - with-turn-rest: relay + a local coturn instance using TURN REST (auth-secret) credentials
+#
+
+x-relay-env-base: &relay-env-base
+  # Default to unauthenticated local development.
+  #
+  # In production, set AUTH_MODE=api_key or AUTH_MODE=jwt and provide the
+  # matching API_KEY/JWT_SECRET.
+  AUTH_MODE: "${AUTH_MODE:-none}"
+  API_KEY: "${API_KEY:-}"
+  JWT_SECRET: "${JWT_SECRET:-}"
+
+  # WebRTC DataChannel hardening (optional; defaults apply when unset).
+  WEBRTC_DATACHANNEL_MAX_MESSAGE_BYTES: "${WEBRTC_DATACHANNEL_MAX_MESSAGE_BYTES:-}"
+  WEBRTC_SCTP_MAX_RECEIVE_BUFFER_BYTES: "${WEBRTC_SCTP_MAX_RECEIVE_BUFFER_BYTES:-}"
+  # WebRTC session connect timeout (optional; defaults apply when unset).
+  WEBRTC_SESSION_CONNECT_TIMEOUT: "${WEBRTC_SESSION_CONNECT_TIMEOUT:-}"
+
+  # WebSocket signaling (/webrtc/signal) + WebSocket UDP relay fallback (/udp)
+  # hardening.
+  #
+  # - SIGNALING_AUTH_TIMEOUT controls how long unauthenticated WebSocket
+  #   connections are allowed to remain open before being closed.
+  # - *_WS_IDLE_TIMEOUT / *_WS_PING_INTERVAL implement keepalive + idle timeouts
+  #   after authentication.
+  SIGNALING_AUTH_TIMEOUT: "${SIGNALING_AUTH_TIMEOUT:-}"
+  SIGNALING_WS_IDLE_TIMEOUT: "${SIGNALING_WS_IDLE_TIMEOUT:-}"
+  SIGNALING_WS_PING_INTERVAL: "${SIGNALING_WS_PING_INTERVAL:-}"
+  MAX_SIGNALING_MESSAGE_BYTES: "${MAX_SIGNALING_MESSAGE_BYTES:-}"
+  MAX_SIGNALING_MESSAGES_PER_SECOND: "${MAX_SIGNALING_MESSAGES_PER_SECOND:-}"
+  UDP_WS_IDLE_TIMEOUT: "${UDP_WS_IDLE_TIMEOUT:-}"
+  UDP_WS_PING_INTERVAL: "${UDP_WS_PING_INTERVAL:-}"
+
+  # Optional: bridge a WebRTC DataChannel labeled `l2` to a backend WebSocket
+  # endpoint (typically `aero-l2-proxy`).
+  #
+  # The `l2` DataChannel MUST be fully reliable and ordered:
+  # - ordered=true
+  # - do NOT set maxRetransmits/maxPacketLifeTime (partial reliability)
+  #
+  # Example:
+  #   L2_BACKEND_WS_URL=ws://host.docker.internal:8090/l2
+  #   L2_BACKEND_AUTH_FORWARD_MODE=query
+  #   L2_BACKEND_FORWARD_ORIGIN=1
+  L2_BACKEND_WS_URL: "${L2_BACKEND_WS_URL:-}"
+  L2_BACKEND_AUTH_FORWARD_MODE: "${L2_BACKEND_AUTH_FORWARD_MODE:-}"
+  L2_BACKEND_FORWARD_ORIGIN: "${L2_BACKEND_FORWARD_ORIGIN:-}"
+  L2_BACKEND_ORIGIN: "${L2_BACKEND_ORIGIN:-}"
+  L2_BACKEND_ORIGIN_OVERRIDE: "${L2_BACKEND_ORIGIN_OVERRIDE:-}"
+  L2_BACKEND_WS_ORIGIN: "${L2_BACKEND_WS_ORIGIN:-}"
+  L2_BACKEND_TOKEN: "${L2_BACKEND_TOKEN:-}"
+  L2_BACKEND_WS_TOKEN: "${L2_BACKEND_WS_TOKEN:-}"
+  L2_MAX_MESSAGE_BYTES: "${L2_MAX_MESSAGE_BYTES:-}"
+
+  # Optional relay engine hardening / NAT behavior.
+  UDP_BINDING_IDLE_TIMEOUT: "${UDP_BINDING_IDLE_TIMEOUT:-}"
+  UDP_INBOUND_FILTER_MODE: "${UDP_INBOUND_FILTER_MODE:-}"
+  UDP_REMOTE_ALLOWLIST_IDLE_TIMEOUT: "${UDP_REMOTE_ALLOWLIST_IDLE_TIMEOUT:-}"
+  MAX_ALLOWED_REMOTES_PER_BINDING: "${MAX_ALLOWED_REMOTES_PER_BINDING:-}"
+
+x-relay-base: &relay-base
+  build:
+    context: .
+    args:
+      BUILD_COMMIT: ${BUILD_COMMIT:-}
+      BUILD_TIME: ${BUILD_TIME:-}
+  restart: unless-stopped
+  ports:
+    - "8080:8080/tcp"
+    # Must align with WEBRTC_UDP_PORT_MIN/MAX and any firewall rules.
+    - "50000-50100:50000-50100/udp"
+  environment:
+    <<: *relay-env-base
+    # Must align with the published UDP range above.
+    WEBRTC_UDP_PORT_MIN: "50000"
+    WEBRTC_UDP_PORT_MAX: "50100"
+    # The Go service defaults to 127.0.0.1; bind to all interfaces in containers.
+    AERO_WEBRTC_UDP_RELAY_LISTEN_ADDR: "0.0.0.0:8080"
+
+services:
+  webrtc-udp-relay:
+    <<: *relay-base
+    profiles: ["relay-only"]
+
+  webrtc-udp-relay-with-turn:
+    <<: *relay-base
+    profiles: ["with-turn"]
+    environment:
+      <<: *relay-env-base
+      WEBRTC_UDP_PORT_MIN: "50000"
+      WEBRTC_UDP_PORT_MAX: "50100"
+      AERO_WEBRTC_UDP_RELAY_LISTEN_ADDR: "0.0.0.0:8080"
+      # The relay advertises these ICE servers to browser clients.
+      #
+      # IMPORTANT:
+      # - "localhost" works only for clients running on the same machine as docker-compose.
+      # - For production, set TURN_PUBLIC_HOST to a public hostname/IP reachable by browsers.
+      AERO_ICE_SERVERS_JSON: >-
+        [{"urls":["stun:stun.l.google.com:19302"]},{"urls":["turn:${TURN_PUBLIC_HOST:-localhost}:3478?transport=udp"],"username":"aero","credential":"aero"}]
+
+  webrtc-udp-relay-with-turn-rest:
+    <<: *relay-base
+    profiles: ["with-turn-rest"]
+    environment:
+      <<: *relay-env-base
+      WEBRTC_UDP_PORT_MIN: "50000"
+      WEBRTC_UDP_PORT_MAX: "50100"
+      AERO_WEBRTC_UDP_RELAY_LISTEN_ADDR: "0.0.0.0:8080"
+      TURN_REST_SHARED_SECRET: "${TURN_REST_SHARED_SECRET:-aero-turn-rest-secret}"
+      TURN_REST_REALM: "${TURN_REST_REALM:-aero.local}"
+      AERO_ICE_SERVERS_JSON: >-
+        [{"urls":["stun:stun.l.google.com:19302"]},{"urls":["turn:${TURN_PUBLIC_HOST:-localhost}:3478?transport=udp"]}]
+
+  coturn:
+    image: coturn/coturn:latest
+    profiles: ["with-turn"]
+    restart: unless-stopped
+    command: ["-c", "/etc/coturn/turnserver.conf", "--no-cli"]
+    volumes:
+      - ./turn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+    ports:
+      - "3478:3478/udp"
+      # Must align with min-port/max-port in turnserver.conf.
+      - "49152-49200:49152-49200/udp"
+
+  coturn-rest:
+    image: coturn/coturn:latest
+    profiles: ["with-turn-rest"]
+    restart: unless-stopped
+    command:
+      [
+        "-c",
+        "/etc/coturn/turnserver-rest.conf",
+        "--no-cli",
+        "--static-auth-secret=${TURN_REST_SHARED_SECRET:-aero-turn-rest-secret}",
+        "--realm=${TURN_REST_REALM:-aero.local}"
+      ]
+    volumes:
+      - ./turn/turnserver-rest.conf:/etc/coturn/turnserver-rest.conf:ro
+    ports:
+      - "3478:3478/udp"
+      # Must align with min-port/max-port in turnserver-rest.conf.
+      - "49152-49200:49152-49200/udp"

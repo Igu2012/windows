@@ -1,0 +1,38 @@
+# REG_USBCMD (offset)
+"\x00"
+# REG_USBSTS (offset)
+"\x02"
+# REG_USBINTR (offset)
+"\x04"
+# REG_FRNUM (offset)
+"\x06"
+# REG_FLBASEADD (offset)
+"\x08"
+# REG_SOFMOD (offset)
+"\x0C"
+# REG_PORTSC1 (offset)
+"\x10"
+# REG_PORTSC2 (offset)
+"\x12"
+
+# USBCMD.RS
+"\x01\x00"
+# USBCMD.HCRESET
+"\x02\x00"
+# USBCMD.GRESET
+"\x04\x00"
+# USBCMD.EGSM
+"\x08\x00"
+# USBCMD.FGR
+"\x10\x00"
+# USBCMD.MAXP
+"\x80\x00"
+# USBCMD.RS|MAXP (common running state)
+"\x81\x00"
+
+# FLBASEADD = 0x1000
+"\x00\x10\x00\x00"
+# FLBASEADD = 0x2000
+"\x00\x20\x00\x00"
+# FLBASEADD = 0x3000
+"\x00\x30\x00\x00"

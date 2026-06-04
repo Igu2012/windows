@@ -1,0 +1,123 @@
+# AeroGPU Win7 guest-side validation suite manifest
+#
+# One test name per line in the desired execution order. Both `build_all_vs2010.cmd`
+# and `run_all.cmd` consume this file so adding a new test only requires editing
+# this manifest.
+#
+# Comments:
+#   - Lines starting with `#` or `;` are ignored.
+#
+# Notes:
+#   - `timeout_runner` is a helper (produces `aerogpu_timeout_runner.exe`) and is
+#     intentionally NOT listed here because it is not a test.
+#   - `test_runner` is a suite runner (produces `aerogpu_test_runner.exe`) and is
+#     intentionally NOT listed here because it is not a test.
+#
+
+# D3D9 / DWM / vblank / scanline
+device_state_sanity
+segment_budget_sanity
+d3d9ex_dwm_probe
+d3d9ex_event_query
+d3d9ex_dwm_ddi_sanity
+d3d9ex_getters_sanity
+d3d9_caps_smoke
+d3d9ex_fixedfunc_state_roundtrip
+d3d9ex_submit_fence_stress
+fence_state_sanity
+perf_state_sanity
+ring_state_sanity
+vblank_wait_sanity
+vblank_wait
+wait_vblank_pacing
+vblank_wait_pacing
+vblank_state_sanity
+get_scanline_sanity
+scanout_state_sanity
+cursor_state_sanity
+modeset_roundtrip_sanity
+dump_createalloc_sanity
+map_shared_handle_stress
+umd_private_sanity
+transfer_feature_sanity
+dbgctl_escape_security_sanity
+dbgctl_selftest_sanity
+alloc_table_readonly_sanity
+d3d9_raster_status_sanity
+d3d9_raster_status_pacing
+d3d9_validate_device_sanity
+d3d9_get_state_roundtrip
+d3d9_process_vertices_sanity
+dwm_flush_pacing
+d3d9ex_triangle
+d3d9ex_ps_only_triangle
+d3d9_fixedfunc_wvp_triangle
+d3d9_fixedfunc_fog_smoke
+d3d9ex_instancing_sanity
+d3d9_mipmapped_texture_smoke
+d3d9_fixedfunc_xyz_diffuse
+d3d9_fixedfunc_xyz_diffuse_tex1
+d3d9_fixedfunc_multitexture
+d3d9_fixedfunc_vertexdecl_patterns
+d3d9_fixedfunc_lighting_directional
+d3d9_fixedfunc_lighting_multi_directional
+d3d9_fixedfunc_lighting_point
+d3d9_patch_rendering_smoke
+d3d9ex_fixedfunc_textured_triangle
+d3d9ex_fixedfunc_texture_stage_state
+d3d9_fixedfunc_textured_wvp
+d3d9_shader_stage_interop
+d3d9ex_texture_16bit_formats
+d3d9_patch_sanity
+d3d9ex_stateblock_sanity
+d3d9_texture_16bit_sampling
+d3d9ex_scissor_sanity
+d3d9ex_draw_indexed_primitive_up
+d3d9ex_multiframe_triangle
+d3d9ex_vb_dirty_range
+d3d9_process_vertices_smoke
+d3d9_dynamic_vb_lock_semantics
+d3d9ex_stretchrect
+d3d9ex_query_latency
+d3d9ex_shared_surface
+d3d9ex_shared_surface_ipc
+d3d9ex_alloc_id_persistence
+d3d9ex_shared_surface_wow64
+d3d9ex_shared_surface_many_producers
+d3d9ex_shared_allocations
+d3d9ex_shared_surface_stress
+
+# D3D10 / D3D10.1
+d3d10_triangle
+d3d10_rs_om_state_sanity
+d3d10_map_do_not_wait
+d3d10_update_subresource_texture_sanity
+d3d10_shared_surface_ipc
+d3d10_1_triangle
+d3d10_1_rs_om_state_sanity
+d3d10_1_map_do_not_wait
+d3d10_1_update_subresource_texture_sanity
+d3d10_1_shared_surface_ipc
+d3d10_caps_smoke
+
+# D3D11
+# Some entries may not exist yet; build_all/run_all will pick them up automatically once present.
+d3d11_triangle
+d3d11_map_do_not_wait
+d3d11_texture
+d3d11_caps_smoke
+d3d11_rs_om_state_sanity
+d3d11_geometry_shader_smoke
+d3d11_geometry_shader_restart_strip
+dxgi_swapchain_probe
+d3d11_swapchain_rotate_sanity
+d3d11_map_dynamic_buffer_sanity
+d3d11_map_roundtrip
+d3d11_update_subresource_texture_sanity
+d3d11_shared_surface_ipc
+d3d11_texture_sampling_sanity
+d3d11_texture_mips_array_sanity
+d3d11_dynamic_constant_buffer_sanity
+d3d11_depth_test_sanity
+d3d11_compute_smoke
+readback_sanity

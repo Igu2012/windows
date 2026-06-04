@@ -1,0 +1,62 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = SCSIAdapter
+ClassGuid   = {4D36E97B-E325-11CE-BFC1-08002BE10318}
+Provider    = %Aero%
+DriverVer   = 01/10/2026,0.1.0.0
+CatalogFile = aero_virtio_blk.cat
+
+[DestinationDirs]
+DefaultDestDir = 12
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+aero_virtio_blk.sys = 1
+
+[Manufacturer]
+%Aero% = Aero,NTx86,NTamd64
+
+[Aero.NTx86]
+%AeroVirtioBlk.DeviceDesc% = AeroVirtioBlk_Inst, PCI\VEN_1AF4&DEV_1042&REV_01
+
+[Aero.NTamd64]
+%AeroVirtioBlk.DeviceDesc% = AeroVirtioBlk_Inst, PCI\VEN_1AF4&DEV_1042&REV_01
+
+[AeroVirtioBlk_Inst]
+CopyFiles = AeroVirtioBlk_CopyFiles
+
+[AeroVirtioBlk_Inst.HW]
+AddReg = AeroVirtioBlk_Inst_HW_AddReg
+
+[AeroVirtioBlk_Inst_HW_AddReg]
+; Opt-in to message-signaled interrupts (MSI/MSI-X). Windows may grant fewer
+; messages than requested; the driver must handle that at runtime.
+HKR, "Interrupt Management",,0x00000010
+HKR, "Interrupt Management\MessageSignaledInterruptProperties", "MSISupported", 0x00010001, 1
+HKR, "Interrupt Management\MessageSignaledInterruptProperties", "MessageNumberLimit", 0x00010001, 4
+
+[AeroVirtioBlk_CopyFiles]
+aero_virtio_blk.sys
+
+[AeroVirtioBlk_Inst.Services]
+AddService = aero_virtio_blk,0x00000002,AeroVirtioBlk_Service_Inst
+
+[AeroVirtioBlk_Service_Inst]
+DisplayName    = %AeroVirtioBlk.ServiceDesc%
+ServiceType    = 1
+StartType      = 0
+ErrorControl   = 1
+ServiceBinary  = %12%\aero_virtio_blk.sys
+LoadOrderGroup = SCSI Miniport
+AddReg         = AeroVirtioBlk_Service_AddReg
+
+[AeroVirtioBlk_Service_AddReg]
+HKR,"Parameters\PnpInterface","5",0x00010001,1
+
+[Strings]
+Aero                  = "Aero Project"
+DiskName              = "Aero VirtIO Block Driver"
+AeroVirtioBlk.DeviceDesc   = "Aero VirtIO Block StorPort Miniport"
+AeroVirtioBlk.ServiceDesc  = "Aero VirtIO Block StorPort Miniport"

@@ -1,0 +1,41 @@
+# Repo-tracked Cargo config.
+#
+# Keep this file minimal to avoid impacting CI. Agent-only build/memory limits are
+# applied via environment variables in `scripts/agent-env.sh`.
+
+[env]
+# Some environments configure Cargo to use `sccache` via a global Cargo config or
+# environment variables. In ephemeral agent sandboxes the sccache server is not
+# always available, which causes *all* cargo commands to fail before compilation
+# even starts.
+#
+# Default to no rustc wrapper for this repo. Developers/CI that want sccache can
+# opt back in by setting `CARGO_BUILD_RUSTC_WRAPPER=sccache` / `RUSTC_WRAPPER=sccache`
+# (or `CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER=sccache` / `RUSTC_WORKSPACE_WRAPPER=sccache`)
+# or by overriding the corresponding `build.*wrapper` keys in a higher-precedence Cargo config.
+CARGO_BUILD_RUSTC_WRAPPER = ""
+CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER = ""
+#
+# Note: Cargo reads `RUSTC_WRAPPER` / `RUSTC_WORKSPACE_WRAPPER` from the *current*
+# environment when deciding which wrapper to use. Values set here under `[env]`
+# only apply to processes Cargo spawns (rustc, build scripts, etc), so they do
+# not override wrapper env vars exported in your shell.
+#
+# For agent sandboxes, prefer `source scripts/agent-env.sh`, which clears
+# sccache-based wrapper env vars before running Cargo.
+RUSTC_WRAPPER = ""
+RUSTC_WORKSPACE_WRAPPER = ""
+
+[alias]
+# `cargo xtask <subcommand>` is shorthand for running the `xtask` helper binary.
+xtask = "run --locked -p xtask --"
+
+[build]
+# Some sandbox environments configure Cargo wrappers (e.g. `build.rustc-wrapper = "sccache"`)
+# globally. When that daemon/socket is broken, Cargo will fail before compiling anything.
+#
+# Setting explicit (empty) wrappers here overrides any inherited global config.
+# Developers can still opt back in per-invocation by exporting `RUSTC_WRAPPER=sccache` (or
+# `RUSTC_WORKSPACE_WRAPPER=sccache`).
+rustc-wrapper = ""
+rustc-workspace-wrapper = ""

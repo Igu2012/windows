@@ -1,0 +1,10 @@
+{
+  "$schema": "../../packaging-spec.schema.json",
+  "drivers": [
+    {
+      "name": "testdrv",
+      "required": true,
+      "expected_hardware_ids_from_devices_cmd_var": "AERO_TESTDRV_HWIDS"
+    }
+  ]
+}

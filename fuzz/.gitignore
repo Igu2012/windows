@@ -1,0 +1,19 @@
+target/
+artifacts/
+corpus/*
+
+# Keep tiny checked-in seed corpora for select targets.
+!corpus/fuzz_aerogpu_bc_decompress/
+!corpus/fuzz_aerogpu_bc_decompress/**
+!corpus/fuzz_bios_interrupt_dispatch/
+!corpus/fuzz_bios_interrupt_dispatch/**
+!corpus/fuzz_aerogpu_trace_read/
+# Keep the directory, but ignore any locally-generated corpus files by default.
+corpus/fuzz_aerogpu_trace_read/*
+!corpus/fuzz_aerogpu_trace_read/aerogpu_submission_empty
+!corpus/fuzz_aerogpu_trace_read/aerogpu_submission_one_range
+!corpus/fuzz_aerogpu_trace_read/begin_frame
+!corpus/fuzz_aerogpu_trace_read/begin_packet_present
+!corpus/fuzz_aerogpu_trace_read/blob_header
+!corpus/fuzz_aerogpu_trace_read/meta_begin_frame
+!corpus/fuzz_aerogpu_trace_read/two_frames_begin_frame

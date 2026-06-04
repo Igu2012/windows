@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7D2A5C06-8B0D-4F21-9E45-8B2B5712B4F3}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>aerogpu_d3d10_11_umd</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup Label="UserMacros">
+    <!--
+      This UMD is meant to be consumed by the real Win7 D3D10/D3D11 runtimes.
+      It must be compiled against the official D3D10/D3D11 UMD DDI headers:
+        - d3d10umddi.h / d3d10_1umddi.h
+        - d3d11umddi.h
+        - d3dumddi.h
+
+      These headers are provided by the Windows Driver Kit (WDK) / Windows Kits.
+      If they are missing, the compiler error will instruct you to install the kit.
+
+      Optional: /p:AeroGpuWdkRoot may be set to a WinDDK-style root (Win7-era `inc\{api,ddk}` layout;
+      typically %WINDDK% / C:\WinDDK\7600.16385.1) so the headers resolve via
+      $(AeroGpuWdkRoot)\inc\{api,ddk}. If unset, the build falls back to the toolchain's standard
+      include paths (common for WDK10+ installs).
+    -->
+    <AeroGpuUseWdkHeaders Condition="'$(AeroGpuUseWdkHeaders)'==''">1</AeroGpuUseWdkHeaders>
+    <!-- Only treat these env vars as WinDDK-style roots when they contain the expected inc\{api,ddk} layout. -->
+    <AeroGpuWdkRoot Condition="'$(AeroGpuWdkRoot)'=='' and '$(WINDDK)'!='' and ((Exists('$(WINDDK)\\inc\\api\\d3d10umddi.h') Or Exists('$(WINDDK)\\inc\\ddk\\d3d10umddi.h')) And (Exists('$(WINDDK)\\inc\\api\\d3d10_1umddi.h') Or Exists('$(WINDDK)\\inc\\ddk\\d3d10_1umddi.h')) And (Exists('$(WINDDK)\\inc\\api\\d3d11umddi.h') Or Exists('$(WINDDK)\\inc\\ddk\\d3d11umddi.h')) And (Exists('$(WINDDK)\\inc\\api\\d3dumddi.h') Or Exists('$(WINDDK)\\inc\\ddk\\d3dumddi.h')) And (Exists('$(WINDDK)\\inc\\api\\d3dkmthk.h') Or Exists('$(WINDDK)\\inc\\ddk\\d3dkmthk.h')))">$(WINDDK)</AeroGpuWdkRoot>
+    <AeroGpuWdkRoot Condition="'$(AeroGpuWdkRoot)'=='' and '$(WDK_ROOT)'!='' and ((Exists('$(WDK_ROOT)\\inc\\api\\d3d10umddi.h') Or Exists('$(WDK_ROOT)\\inc\\ddk\\d3d10umddi.h')) And (Exists('$(WDK_ROOT)\\inc\\api\\d3d10_1umddi.h') Or Exists('$(WDK_ROOT)\\inc\\ddk\\d3d10_1umddi.h')) And (Exists('$(WDK_ROOT)\\inc\\api\\d3d11umddi.h') Or Exists('$(WDK_ROOT)\\inc\\ddk\\d3d11umddi.h')) And (Exists('$(WDK_ROOT)\\inc\\api\\d3dumddi.h') Or Exists('$(WDK_ROOT)\\inc\\ddk\\d3dumddi.h')) And (Exists('$(WDK_ROOT)\\inc\\api\\d3dkmthk.h') Or Exists('$(WDK_ROOT)\\inc\\ddk\\d3dkmthk.h')))">$(WDK_ROOT)</AeroGpuWdkRoot>
+    <AeroGpuWdkRoot Condition="'$(AeroGpuWdkRoot)'=='' and '$(WDKROOT)'!='' and ((Exists('$(WDKROOT)\\inc\\api\\d3d10umddi.h') Or Exists('$(WDKROOT)\\inc\\ddk\\d3d10umddi.h')) And (Exists('$(WDKROOT)\\inc\\api\\d3d10_1umddi.h') Or Exists('$(WDKROOT)\\inc\\ddk\\d3d10_1umddi.h')) And (Exists('$(WDKROOT)\\inc\\api\\d3d11umddi.h') Or Exists('$(WDKROOT)\\inc\\ddk\\d3d11umddi.h')) And (Exists('$(WDKROOT)\\inc\\api\\d3dumddi.h') Or Exists('$(WDKROOT)\\inc\\ddk\\d3dumddi.h')) And (Exists('$(WDKROOT)\\inc\\api\\d3dkmthk.h') Or Exists('$(WDKROOT)\\inc\\ddk\\d3dkmthk.h')))">$(WDKROOT)</AeroGpuWdkRoot>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0601;WIN32_LEAN_AND_MEAN;NOMINMAX;AEROGPU_UMD_TRACE_RESOURCES=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\..\protocol;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- D3DKMT* entrypoints used by UMD submission live in gdi32.dll on Win7. -->
+      <AdditionalDependencies>gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TargetName>aerogpu_d3d10</TargetName>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0601;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\..\protocol;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- D3DKMT* entrypoints used by UMD submission live in gdi32.dll on Win7. -->
+      <AdditionalDependencies>gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <TargetName>aerogpu_d3d10</TargetName>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0601;WIN32_LEAN_AND_MEAN;NOMINMAX;AEROGPU_UMD_TRACE_RESOURCES=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\..\protocol;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- D3DKMT* entrypoints used by UMD submission live in gdi32.dll on Win7. -->
+      <AdditionalDependencies>gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TargetName>aerogpu_d3d10_x64</TargetName>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_WIN32_WINNT=0x0601;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)..\..\protocol;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- D3DKMT* entrypoints used by UMD submission live in gdi32.dll on Win7. -->
+      <AdditionalDependencies>gdi32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <TargetName>aerogpu_d3d10_x64</TargetName>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Platform)'=='Win32'">
+    <Link>
+      <ModuleDefinitionFile>aerogpu_d3d10_x86.def</ModuleDefinitionFile>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Platform)'=='x64'">
+    <Link>
+      <ModuleDefinitionFile>aerogpu_d3d10_x64.def</ModuleDefinitionFile>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions Condition="'$(AeroGpuUseWdkHeaders)'=='1'">AEROGPU_UMD_USE_WDK_HEADERS=1;AEROGPU_D3D10_11_WDK_ABI_ENFORCE_EXPECTED;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories Condition="'$(AeroGpuUseWdkHeaders)'=='1' and '$(AeroGpuWdkRoot)'!=''">$(AeroGpuWdkRoot)\inc\api;$(AeroGpuWdkRoot)\inc\ddk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <Target Name="AeroGpuValidateWdkHeaders" BeforeTargets="ClCompile"
+          Condition="'$(AeroGpuUseWdkHeaders)'=='1' and '$(AeroGpuWdkRoot)'!=''">
+    <Error Condition="!Exists('$(AeroGpuWdkRoot)\\inc\\api\\d3d10umddi.h') And !Exists('$(AeroGpuWdkRoot)\\inc\\ddk\\d3d10umddi.h')"
+           Text="WDK header not found: $(AeroGpuWdkRoot)\\inc\\api\\d3d10umddi.h (or inc\\ddk\\d3d10umddi.h)" />
+    <Error Condition="!Exists('$(AeroGpuWdkRoot)\\inc\\api\\d3d10_1umddi.h') And !Exists('$(AeroGpuWdkRoot)\\inc\\ddk\\d3d10_1umddi.h')"
+           Text="WDK header not found: $(AeroGpuWdkRoot)\\inc\\api\\d3d10_1umddi.h (or inc\\ddk\\d3d10_1umddi.h)" />
+    <Error Condition="!Exists('$(AeroGpuWdkRoot)\\inc\\api\\d3d11umddi.h') And !Exists('$(AeroGpuWdkRoot)\\inc\\ddk\\d3d11umddi.h')"
+           Text="WDK header not found: $(AeroGpuWdkRoot)\\inc\\api\\d3d11umddi.h (or inc\\ddk\\d3d11umddi.h)" />
+    <Error Condition="!Exists('$(AeroGpuWdkRoot)\\inc\\api\\d3dumddi.h') And !Exists('$(AeroGpuWdkRoot)\\inc\\ddk\\d3dumddi.h')"
+           Text="WDK header not found: $(AeroGpuWdkRoot)\\inc\\api\\d3dumddi.h (or inc\\ddk\\d3dumddi.h)" />
+    <Error Condition="!Exists('$(AeroGpuWdkRoot)\\inc\\api\\d3dkmthk.h') And !Exists('$(AeroGpuWdkRoot)\\inc\\ddk\\d3dkmthk.h')"
+           Text="WDK header not found: $(AeroGpuWdkRoot)\\inc\\api\\d3dkmthk.h (or inc\\ddk\\d3dkmthk.h)" />
+  </Target>
+
+  <ItemGroup>
+    <ClCompile Include="src\aerogpu_d3d10_11_umd.cpp">
+      <ExcludedFromBuild Condition="'$(AeroGpuUseWdkHeaders)'=='1'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\aerogpu_d3d10_11_log.cpp" />
+    <ClCompile Include="src\aerogpu_d3d10_11_wddm_submit.cpp">
+      <ExcludedFromBuild Condition="'$(AeroGpuUseWdkHeaders)'!='1'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\aerogpu_d3d10_umd_wdk.cpp">
+      <ExcludedFromBuild Condition="'$(AeroGpuUseWdkHeaders)'!='1'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\aerogpu_d3d10_1_umd_wdk.cpp">
+      <ExcludedFromBuild Condition="'$(AeroGpuUseWdkHeaders)'!='1'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="src\aerogpu_d3d11_umd_wdk.cpp">
+      <ExcludedFromBuild Condition="'$(AeroGpuUseWdkHeaders)'!='1'">true</ExcludedFromBuild>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\aerogpu_d3d10_11_umd.h" />
+    <ClInclude Include="src\aerogpu_cmd_writer.h" />
+    <ClInclude Include="src\aerogpu_d3d10_11_internal.h" />
+    <ClInclude Include="src\aerogpu_d3d10_11_wddm_submit.h" />
+    <ClInclude Include="src\aerogpu_d3d10_11_wdk_abi_asserts.h" />
+    <ClInclude Include="src\aerogpu_d3d10_11_wdk_abi_expected.h" />
+    <ClInclude Include="..\common\aerogpu_cmd_stream_writer.h" />
+    <ClInclude Include="src\aerogpu_d3d10_trace.h" />
+    <ClInclude Include="src\aerogpu_d3d10_11_log.h" />
+    <ClInclude Include="..\..\protocol\aerogpu_cmd.h" />
+    <ClInclude Include="..\..\protocol\aerogpu_wddm_alloc.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="aerogpu_d3d10_x86.def" />
+    <None Include="aerogpu_d3d10_x64.def" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

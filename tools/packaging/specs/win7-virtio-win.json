@@ -1,0 +1,32 @@
+{
+  "$schema": "../packaging-spec.schema.json",
+  "require_optional_drivers_on_all_arches": true,
+  "drivers": [
+    {
+      "name": "viostor",
+      "required": true,
+      "expected_inf_files": [
+        "viostor.inf"
+      ],
+      "expected_add_services": [
+        "viostor"
+      ],
+      "expected_hardware_ids": [
+        "PCI\\\\VEN_1AF4&DEV_1042"
+      ]
+    },
+    {
+      "name": "netkvm",
+      "required": true,
+      "expected_inf_files": [
+        "netkvm.inf"
+      ],
+      "expected_add_services": [
+        "netkvm"
+      ],
+      "expected_hardware_ids": [
+        "PCI\\\\VEN_1AF4&DEV_1041"
+      ]
+    }
+  ]
+}

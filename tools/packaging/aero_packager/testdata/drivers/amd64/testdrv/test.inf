@@ -1,0 +1,28 @@
+; Minimal INF fixture with auxiliary payloads (e.g. KMDF coinstallers)
+[Version]
+Signature="$Windows NT$"
+
+[Manufacturer]
+%Mfg%=Mfg,NTamd64
+
+[Mfg.NTamd64]
+%Dev%=Install, PCI\VEN_1234&DEV_5678
+
+[Install]
+CopyFiles=DriverCopyFiles,CoInstaller_CopyFiles
+
+[DriverCopyFiles]
+test.sys
+test.dll
+
+[CoInstaller_CopyFiles]
+WdfCoInstaller01009.dll
+
+[SourceDisksFiles]
+test.sys=1
+test.dll=1
+WdfCoInstaller01009.dll=1
+
+[Strings]
+Mfg="Aero"
+Dev="Test Device"
